@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVAIL</title>
+<style>
+/* =========================================================
+   1. Tokens
+   ========================================================= */
+:root {
+  --bg: #F4F1E9;
+  --sidebar: #ECE7DC;
+  --surface: #F8F6F0;
+  --surface-hover: #F1EEE6;
+  --text: #172334;
+  --text-2: #667085;
+  --border: #D8D2C6;
+  --border-strong: #C9C0B1;
+  --accent: #9F3D32;
+  --focus: #4A5F78;
+
+  --r-sm: 6px;
+  --r-md: 8px;
+
+  --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+
+/* =========================================================
+   2. Base
+   ========================================================= */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.view { display: none; }
+.view.active { display: block; }
+.muted { color: var(--text-2); }
+
+/* =========================================================
+   3. Sidebar
+   ========================================================= */
+aside {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 220px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  padding: 22px 14px 18px;
+  display: flex;
+  flex-direction: column;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 0 8px;
+}
+.logo span { color: var(--text-2); }
+.tag,
+.label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--text-2);
+  text-transform: uppercase;
+}
+.tag { padding: 3px 8px 0; }
+.label { margin: 26px 8px 8px; }
+
+nav { display: flex; flex-direction: column; gap: 2px; }
+nav button {
+  display: block;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+nav button:hover { background: var(--surface-hover); }
+nav button.active {
+  background: var(--surface);
+  border-color: var(--border);
+  font-weight: 600;
+}
+nav button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+.side-foot {
+  margin-top: auto;
+  padding: 14px 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.side-foot b {
+  display: block;
+  letter-spacing: 1px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+/* =========================================================
+   4. Main frame
+   ========================================================= */
+main {
+  margin-left: 220px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  height: 46px;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.topbar b { color: var(--text); font-weight: 600; }
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  padding: 32px 32px 24px;
+}
+
+.footer {
+  padding: 12px 32px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* =========================================================
+   5. Type
+   ========================================================= */
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+h1 {
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.4px;
+  margin: 0 0 6px;
+}
+.lead {
+  font-size: 15px;
+  color: var(--text-2);
+  max-width: 640px;
+  margin-bottom: 28px;
+}
+h2 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 32px 0 12px;
+}
+h2:first-child { margin-top: 0; }
+
+/* =========================================================
+   6. Dashboard composition
+   Left: the three modules as one list.
+   Right: Upcoming.
+   ========================================================= */
+.dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 8px;
+}
+.dash-col h2 { margin-top: 0; }
+
+.modules {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.module {
+  display: block;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.module:last-child { border-bottom: none; }
+.module:hover { background: var(--surface-hover); }
+.module h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.module p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+/* =========================================================
+   7. Lists (Upcoming, plan, inbox)
+   ========================================================= */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.row:last-child { border-bottom: none; }
+.row.block { display: block; }
+.row small {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+.time {
+  flex: none;
+  width: 56px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.mid { flex: 1; min-width: 0; }
+.mid > div { font-weight: 600; }
+.mid p { margin: 4px 0 0; }
+.action { color: var(--focus); font-size: 13px; }
+
+.tagtext {
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.tagtext.urgent { color: var(--accent); }
+
+/* =========================================================
+   8. Inputs
+   ========================================================= */
+input[type=text],
+input[type=date],
+input[type=time],
+textarea {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font: inherit;
+  color: var(--text);
+}
+textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(74, 95, 120, 0.12);
+}
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.form-row input { flex: 1; min-width: 140px; margin-bottom: 0; }
+#planDate { max-width: 240px; }
+
+#profileFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+#profileFields input { margin-bottom: 0; }
+
+/* =========================================================
+   9. Buttons and slots
+   ========================================================= */
+.btn {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--text);
+  border-radius: var(--r-sm);
+  background: var(--text);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  margin-right: 6px;
+}
+.btn:hover { background: #26324a; }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.ghost {
+  background: none;
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.btn.ghost:hover { background: var(--surface-hover); }
+.btn.small {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.slot {
+  height: 32px;
+  padding: 0 12px;
+  margin: 0 6px 6px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.slot:hover { background: var(--surface-hover); }
+.slot.on {
+  background: var(--text);
+  border-color: var(--text);
+  color: #fff;
+}
+
+/* =========================================================
+   10. Google Forms fields
+   ========================================================= */
+.field { margin-bottom: 12px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 5px;
+}
+.field input { margin-bottom: 0; }
+
+.status {
+  min-height: 18px;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* =========================================================
+   11. Responsive
+   ========================================================= */
+@media (max-width: 900px) {
+  aside {
+    position: static;
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .tag, .label { display: none; }
+  .logo { padding: 0 4px; }
+  nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  nav button { width: auto; height: 32px; }
+  .side-foot {
+    width: 100%;
+    margin-top: 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  main { margin-left: 0; }
+  .topbar { padding: 0 16px; }
+  .content { padding: 24px 16px; }
+  .footer { padding: 12px 16px; }
+  .dash { grid-template-columns: 1fr; }
+  h1 { font-size: 34px; }
+}
+@media (max-width: 560px) {
+  #profileFields { grid-template-columns: 1fr; }
+  .row { flex-wrap: wrap; }
+  .time { width: auto; }
+}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo">AV<span>AI</span>L</div>
+  <div class="tag">Your assistant</div>
+  <div class="label">Navigate</div>
+  <nav>
+    <button data-view="dashboard" class="active">Dashboard</button>
+    <button data-view="calendar">Calendar</button>
+    <button data-view="inbox">Inbox</button>
+    <button data-view="forms">Forms</button>
+    <button data-view="payments">Payments and refunds</button>
+  </nav>
+  <div class="side-foot"><b>LOCAL WORKSPACE</b>A thoughtful place for the details of your day.</div>
+</aside>
+
+<main>
+  <header class="topbar">
+    <span><b>AVAIL</b> / <span id="crumb">Dashboard</span></span>
+    <span>Private by design</span>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="dashboard">
+      <div class="eyebrow">Your workspace / Overview</div>
+      <h1>Hello Akash.</h1>
+      <div class="lead">Life admin, handled.</div>
+
+      <div class="dash">
+        <div class="dash-col">
+          <div class="modules">
+            <div class="module" data-view="calendar">
+              <h3>Calendar</h3>
+              <p>Find a good time without losing sight of the rest of your day.</p>
+            </div>
+            <div class="module" data-view="inbox">
+              <h3>Inbox</h3>
+              <p>See what matters, then take a considered next step.</p>
+            </div>
+            <div class="module" data-view="forms">
+              <h3>Forms</h3>
+              <p>Upload a form and let AVAIL fill it from your details.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col">
+          <h2>Upcoming</h2>
+          <div class="panel" id="dashEvents"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="view" id="calendar">
+      <div class="eyebrow">Calendar</div>
+      <h1>Your day.</h1>
+      <div class="lead">Tell AVAIL what to add. It writes straight to your Google Calendar. Use Delete to remove anything.</div>
+
+      <textarea id="calText" placeholder="e.g. book a 30-min call with Ravi tomorrow at 11:00"></textarea>
+      <button class="btn" id="calAdd">Add to calendar</button>
+      <div id="calChoices"></div>
+
+      <h2>Plan for the day</h2>
+      <input type="date" id="planDate">
+      <div class="panel" id="planEvents"></div>
+
+      <h2>Free time</h2>
+      <div class="panel" id="planFree"></div>
+
+      <h2>Add manually</h2>
+      <div class="form-row">
+        <input type="text" id="aTitle" placeholder="Title">
+      </div>
+      <div class="form-row" style="margin-top:4px">
+        <input type="date" id="aDate">
+        <input type="time" id="aStart">
+        <input type="time" id="aEnd">
+        <button class="btn" id="addBtn">Add</button>
+      </div>
+    </section>
+
+    <!-- INBOX -->
+    <section class="view" id="inbox">
+      <div class="eyebrow">Inbox</div>
+      <h1>What matters.</h1>
+      <div class="lead">AVAIL reads your latest Gmail on this device and suggests a next step. Nothing is sent or changed.</div>
+      <button class="btn" id="mailGmail">Check Gmail</button>
+      <div id="mailList" style="margin-top:20px"></div>
+    </section>
+
+    <!-- FORMS -->
+    <section class="view" id="forms">
+      <div class="eyebrow">Forms</div>
+      <h1>Fill your forms.</h1>
+      <div class="lead">Save your basic details once. Then paste one or more Google Form links. AVAIL fills the answers on this device, and each form opens for you to review and submit.</div>
+
+      <h2>Your basic details</h2>
+      <div id="profileFields"></div>
+      <textarea id="profileOther" placeholder="Anything else AVAIL should know (optional)"></textarea>
+      <button class="btn" id="profileSave">Save details</button>
+
+      <h2>Google Forms</h2>
+      <textarea id="formLinks" placeholder="Paste one Google Form link per line"></textarea>
+      <button class="btn" id="formsFill">Fill forms</button>
+      <div id="formResults" style="margin-top:20px"></div>
+    </section>
+
+    <!-- PAYMENTS AND REFUNDS -->
+    <section class="view" id="payments">
+      <div class="eyebrow">Payments and refunds</div>
+      <h1>Payments and refunds.</h1>
+      <div class="lead">Building it as a future scope.</div>
+    </section>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <footer class="footer">Runs locally. Nothing leaves this device.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const TITLES = { dashboard: "Dashboard", calendar: "Calendar", inbox: "Inbox", forms: "Forms", payments: "Payments and refunds" };
+
+
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function msg(text) { $("status").textContent = text; }
+
+async function api(path, body, isForm) {
+  let opts = {};
+  if (isForm) opts = { method: "POST", body };
+  else if (body) opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+async function safe(fn) {
+  try { await fn(); } catch (e) { msg(e.message); }
+}
+
+function show(view) {
+  if (!TITLES[view]) view = "dashboard";
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === view));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  $("crumb").textContent = TITLES[view];
+  history.replaceState(null, "", "#" + view);
+  msg("");
+  if (view === "dashboard" || view === "calendar") safe(loadEvents);
+}
+document.querySelectorAll("[data-view]").forEach(node =>
+  node.addEventListener("click", () => show(node.dataset.view)));
+
+/* Calendar */
+function todayStr() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function eventRow(ev, withDelete) {
+  const row = el("div", "row");
+  const mid = el("div", "mid");
+  mid.append(el("div", "", ev.title), el("small", "", `${ev.start} – ${ev.end}`));
+  row.append(el("div", "time", ev.start), mid);
+  if (withDelete) {
+    const b = el("button", "btn ghost small", "Delete");
+    b.onclick = () => safe(async () => {
+      await api("/api/calendar/delete", { id: ev.id });
+      msg("Removed from Google Calendar.");
+      await loadEvents();
+    });
+    row.append(b);
+  }
+  return row;
+}
+
+async function loadEvents() {
+  if (!$("planDate").value) $("planDate").value = todayStr();
+  const day = $("planDate").value;
+
+  const dash = await api(`/api/events?date=${todayStr()}`);
+  const dashBox = $("dashEvents");
+  dashBox.innerHTML = "";
+  if (!dash.events.length) dashBox.append(el("div", "row", "Nothing scheduled today."));
+  dash.events.forEach(ev => dashBox.append(eventRow(ev, false)));
+
+  const plan = await api(`/api/day?date=${day}`);
+  const evBox = $("planEvents"), freeBox = $("planFree");
+  evBox.innerHTML = ""; freeBox.innerHTML = "";
+  if (!plan.events.length) evBox.append(el("div", "row", "No events on this day."));
+  plan.events.forEach(ev => evBox.append(eventRow(ev, true)));
+  if (!plan.free.length) freeBox.append(el("div", "row", "No free time on this day."));
+  plan.free.forEach(w => freeBox.append(el("div", "row", `${w.start} – ${w.end}`)));
+}
+
+function renderChoices(r) {
+  const box = $("calChoices");
+  box.innerHTML = "";
+  const panel = el("div", "panel");
+  panel.style.marginTop = "14px";
+  panel.append(el("div", "row", `${r.title} · ${r.duration} min · ${r.date}`));
+  const slots = el("div", "row");
+  if (!r.slots.length) slots.append(el("span", "muted", "No free slot fits that on this day."));
+  r.slots.forEach(t => {
+    const b = el("button", "slot", t);
+    b.onclick = () => safe(async () => {
+      await api("/api/calendar/add", { title: r.title, date: r.date, start: t, duration: r.duration });
+      msg(`Added to Google Calendar: ${r.title} at ${t}.`);
+      box.innerHTML = "";
+      $("planDate").value = r.date;
+      await loadEvents();
+    });
+    slots.append(b);
+  });
+  panel.append(slots);
+  box.append(panel);
+}
+
+$("calAdd").onclick = () => safe(async () => {
+  const text = $("calText").value.trim();
+  if (!text) throw new Error("Describe the event first.");
+  msg("Understanding your request on this device...");
+  const r = await api("/api/calendar/add-text", { text });
+  $("calChoices").innerHTML = "";
+  if (r.status === "added") {
+    $("calText").value = "";
+    $("planDate").value = r.date;
+    msg(`Added to Google Calendar: ${r.title}, ${r.date} ${r.start}–${r.end}.`);
+    await loadEvents();
+    return;
+  }
+  renderChoices(r);
+  msg(r.message);
+});
+
+$("addBtn").onclick = () => safe(async () => {
+  const body = { title: $("aTitle").value.trim(), date: $("aDate").value,
+                 start: $("aStart").value, end: $("aEnd").value };
+  if (!body.title || !body.date || !body.start || !body.end) throw new Error("Fill in title, date, start and end.");
+  await api("/api/calendar/add", body);
+  msg("Added to Google Calendar.");
+  ["aTitle", "aDate", "aStart", "aEnd"].forEach(i => $(i).value = "");
+  await loadEvents();
+});
+
+$("planDate").onchange = () => safe(loadEvents);
+
+/* Inbox */
+$("mailGmail").onclick = () => safe(async () => {
+  msg("Reading your Gmail on this device. This can take a minute...");
+  const { emails } = await api("/api/inbox/gmail");
+  const box = $("mailList");
+  box.innerHTML = "";
+  const panel = el("div", "panel");
+  emails.forEach(m => {
+    const row = el("div", "row");
+    const mid = el("div", "mid");
+    mid.append(el("div", "", m.subject), el("small", "", m.from),
+               el("p", "", m.summary), el("p", "action", "Suggested: " + m.action));
+    row.append(mid, el("div", "tagtext" + (m.urgent ? " urgent" : ""), m.urgent ? "URGENT" : "NORMAL"));
+    panel.append(row);
+  });
+  box.append(panel);
+  msg(`${emails.length} emails reviewed. Nothing was sent or changed.`);
+});
+
+/* Basic details */
+const PROFILE_FIELDS = [
+  ["name", "Full name"], ["age", "Age"], ["email", "Email"], ["phone", "Phone"],
+  ["address", "Home address"], ["college_name", "College name"],
+  ["college_address", "College address"], ["course", "Course"], ["roll", "Roll number"]
+];
+
+async function loadProfile() {
+  const p = await api("/api/profile");
+  const box = $("profileFields");
+  box.innerHTML = "";
+  PROFILE_FIELDS.forEach(([key, label]) => {
+    const inp = el("input");
+    inp.type = "text";
+    inp.placeholder = label;
+    inp.dataset.key = key;
+    inp.value = p[key] || "";
+    box.append(inp);
+  });
+  $("profileOther").value = p.other || "";
+}
+
+$("profileSave").onclick = () => safe(async () => {
+  const body = {};
+  document.querySelectorAll("#profileFields input").forEach(i => body[i.dataset.key] = i.value.trim());
+  body.other = $("profileOther").value.trim();
+  await api("/api/profile", body);
+  msg("Your details are saved on this device.");
+});
+
+/* Google Forms */
+function renderForm(f) {
+  const panel = el("div", "panel");
+  panel.style.marginBottom = "16px";
+  panel.append(el("div", "row", f.title));
+
+  const body = el("div", "");
+  body.style.padding = "16px 20px";
+  const inputs = [];
+  f.questions.forEach(q => {
+    const wrap = el("div", "field");
+    const inp = el("input");
+    inp.type = "text";
+    inp.value = q.value || "";
+    wrap.append(el("label", "", q.label + (q.required ? " *" : "")), inp);
+    body.append(wrap);
+    inputs.push({ q, inp });
+  });
+
+  const open = el("button", "btn", "Open prefilled form");
+  open.onclick = () => {
+    const params = new URLSearchParams({ usp: "pp_url" });
+    inputs.forEach(({ q, inp }) => { if (inp.value.trim()) params.append("entry." + q.entry, inp.value.trim()); });
+    window.open(`https://docs.google.com/forms/d/e/${f.form_id}/viewform?${params}`, "_blank");
+  };
+  body.append(open);
+  panel.append(body);
+  $("formResults").append(panel);
+}
+
+function renderError(link, text) {
+  const panel = el("div", "panel");
+  panel.style.marginBottom = "16px";
+  panel.append(el("div", "row", `${link}: ${text}`));
+  $("formResults").append(panel);
+}
+
+$("formsFill").onclick = () => safe(async () => {
+  const links = $("formLinks").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if (!links.length) throw new Error("Paste at least one Google Form link.");
+  $("formResults").innerHTML = "";
+  for (let i = 0; i < links.length; i++) {
+    msg(`Filling form ${i + 1} of ${links.length} on your device. This can take a minute...`);
+    try {
+      const f = await api("/api/forms/fill", { link: links[i] });
+      renderForm(f);
+    } catch (e) {
+      renderError(links[i], e.message);
+    }
+  }
+  msg("Review each form, then open it and press Submit in Google Forms.");
+});
+
+safe(loadProfile);
+show(location.hash.slice(1) || "dashboard");
+</script>
+</body>
+</html>
